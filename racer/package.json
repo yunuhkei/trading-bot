@@ -1,0 +1,6 @@
+{
+  "name": "racer",
+  "private": true,
+  "description": "Build tools only: Prettier formats the source, Terser shrinks the built game. Run npm install here once.",
+  "devDependencies": {"prettier": "3.3.3", "terser": "5.31.6"}
+}
