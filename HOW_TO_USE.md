@@ -328,7 +328,9 @@ coins fail); and the wallet key can spend everything in that wallet, so keep onl
 
 ## The Kalshi bot (weather + arbitrage), practice first
 
-The **kalshi** workflow checks Kalshi every 10 minutes (`bot/kalshi.py`, settings in `kalshi.yaml`). Kalshi contracts pay
+The **kalshi** workflow checks Kalshi every 10 minutes (`bot/kalshi.py`, settings in `kalshi.yaml`). (Since Dec 1 that's one long job of
+about 5 hours that checks every 10 minutes by itself, saves its records every hour and starts the next job when it
+ends: GitHub had been skipping the 10-minute schedule, down to 1-5 runs a day from Nov 29.) Kalshi contracts pay
 $1 if they come true, and the price is the crowd's probability. It trades the daily-high-temperature markets of 20+ US
 cities, which settle on one official weather station per city (The Weather Company's number), plus **arbitrage** (if a
 whole set of brackets costs less than it must pay out after fees, it buys the set: it wins whatever happens).

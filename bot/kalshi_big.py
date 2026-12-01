@@ -199,7 +199,7 @@ def big_step(settings: dict, views: list, strats: dict, cache: dict, now: float,
             if a:
                 a["results"] = a.get("results", [])[-3000:]
                 a["thin_seen"] = {e: t for e, t in (a.get("thin_seen") or {}).items() if now - t < 3 * 86400}
-        path.write_text(json.dumps(state, indent=1, default=str))
+        k.save_json(path, state)
 
 
 # ---- The real-money gate ----

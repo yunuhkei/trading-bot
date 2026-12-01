@@ -1,17 +1,32 @@
 # Kalshi bot (kalshi.yaml): every 10 minutes, settle finished trades and look for weather and arbitrage trades.
-# Practice mode needs nothing; live mode needs the KALSHI_KEY_ID and KALSHI_PRIVATE_KEY secrets.
+# Practice mode needs nothing; real money (kalshi.yaml real:) needs the KALSHI_KEY_ID and KALSHI_PRIVATE_KEY secrets.
+#
+# One long job of about 5 hours that checks every 10 minutes by itself (GitHub skips scheduled runs when it's busy: from
+# Nov 29 it ran the old 10-minute schedule only 1-5 times a day). The records are saved after every hour, and when the
+# job ends it starts the next one. The 30-minute schedule is only a backup in case that hand-off fails. Only one job
+# runs at a time (the concurrency group), so the real account can never be traded by two at once.
+# kalshi.yaml changes reach the running job within about 5 minutes (it pulls them and re-reads the file every check);
+# code changes apply from the next job (up to 5 hours: to apply them sooner, run this workflow by hand, then cancel the
+# job that's running).
 name: kalshi
 on:
   schedule:
-    - cron: "*/10 * * * *"
+    - cron: "*/30 * * * *"     # backup: starts a job if none is running (a job already running makes it wait)
   workflow_dispatch:
 concurrency:
   group: kalshi
   cancel-in-progress: false
+permissions:
+  contents: read
+  actions: write               # to start the next job when this one ends
 jobs:
   check:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 330
+    env:
+      ALERT_TARGET: ${{ secrets.ALERT_TARGET }}
+      KALSHI_KEY_ID: ${{ secrets.KALSHI_KEY_ID }}
+      KALSHI_PRIVATE_KEY: ${{ secrets.KALSHI_PRIVATE_KEY }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -22,16 +37,48 @@ jobs:
       - uses: actions/cache/restore@v4
         with:
           path: kalshi_state_*.json
-          key: kalshi-state-${{ github.run_id }}-${{ github.run_attempt }}
+          key: kalshi-state-${{ github.run_id }}-${{ github.run_attempt }}-0
           restore-keys: kalshi-state-
-      - name: Check Kalshi
-        env:
-          ALERT_TARGET: ${{ secrets.ALERT_TARGET }}
-          KALSHI_KEY_ID: ${{ secrets.KALSHI_KEY_ID }}
-          KALSHI_PRIVATE_KEY: ${{ secrets.KALSHI_PRIVATE_KEY }}
-        run: python -m bot kalshi
+      - name: Check Kalshi (hour 1)
+        # pull new commits every 5 minutes, so kalshi.yaml changes (restart, enabled: false) reach the running job
+        run: |
+          (while sleep 300; do git pull -q --ff-only origin "${GITHUB_REF_NAME}" || true; done) &
+          python -m bot kalshi --loop 60
       - uses: actions/cache/save@v4
         if: always()
         with:
           path: kalshi_state_*.json
-          key: kalshi-state-${{ github.run_id }}-${{ github.run_attempt }}
+          key: kalshi-state-${{ github.run_id }}-${{ github.run_attempt }}-1
+      - name: Check Kalshi (hour 2)
+        run: python -m bot kalshi --loop 60
+      - uses: actions/cache/save@v4
+        if: always()
+        with:
+          path: kalshi_state_*.json
+          key: kalshi-state-${{ github.run_id }}-${{ github.run_attempt }}-2
+      - name: Check Kalshi (hour 3)
+        run: python -m bot kalshi --loop 60
+      - uses: actions/cache/save@v4
+        if: always()
+        with:
+          path: kalshi_state_*.json
+          key: kalshi-state-${{ github.run_id }}-${{ github.run_attempt }}-3
+      - name: Check Kalshi (hour 4)
+        run: python -m bot kalshi --loop 60
+      - uses: actions/cache/save@v4
+        if: always()
+        with:
+          path: kalshi_state_*.json
+          key: kalshi-state-${{ github.run_id }}-${{ github.run_attempt }}-4
+      - name: Check Kalshi (hour 5)
+        run: python -m bot kalshi --loop 60
+      - uses: actions/cache/save@v4
+        if: always()
+        with:
+          path: kalshi_state_*.json
+          key: kalshi-state-${{ github.run_id }}-${{ github.run_attempt }}-5
+      - name: Start the next job
+        if: success()                # not after a crash (no loop of failing jobs) or a job you cancel by hand
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X POST "repos/${GITHUB_REPOSITORY}/actions/workflows/kalshi.yml/dispatches" -f ref="${GITHUB_REF_NAME}"
