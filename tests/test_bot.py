@@ -5399,3 +5399,26 @@ def test_real_kalshi_bankroll_follows_the_kalshi_account(tmp_path, monkeypatch):
     a = json.loads(p.read_text())["acct"]
     assert abs(kr.money_now(a) - 106.12) < 1e-9 and any("set to what's on your account" in t for t in told)
     assert len(c.orders) == 10 and kr.at_risk(a) <= 106.12 - 50 + 1e-9         # 10 bets a day, inside the cushion
+
+
+def test_kalshi_loop_checks_every_10_minutes_for_an_hour_and_survives_a_failed_check(monkeypatch):
+    from bot import kalshi as k
+    clock = [1000.0]
+    calls = []
+
+    def fake_run(path):
+        calls.append(clock[0])
+        clock[0] += 120                                  # a check takes 2 minutes
+        if len(calls) == 2:
+            raise RuntimeError("Kalshi is down")
+    monkeypatch.setattr(k, "run", fake_run)
+    n = k.run_loop("kalshi.yaml", 60, 10, sleep=lambda s: clock.__setitem__(0, clock[0] + s), clock=lambda: clock[0])
+    assert [round(c - 1000) for c in calls] == [0, 600, 1200, 1800, 2400, 3000]   # every 10 minutes, 6 in the hour
+    assert n == 5                                                                  # the failed one didn't stop it
+
+
+def test_kalshi_state_is_saved_all_at_once(tmp_path):
+    from bot import kalshi as k
+    p = tmp_path / "kalshi_state_x.json"
+    k.save_json(p, {"cash": 5})
+    assert json.loads(p.read_text()) == {"cash": 5} and not (tmp_path / "kalshi_state_x.json.tmp").exists()

@@ -38,6 +38,13 @@ MONTHS = {m: i + 1 for i, m in enumerate("JAN FEB MAR APR MAY JUN JUL AUG SEP OC
 
 # ---- Kalshi API ----
 
+def save_json(path: Path, data) -> None:
+    """Write a state file all at once: a job stopped mid-save leaves the old file whole, never half of a new one."""
+    tmp = Path(str(path) + ".tmp")
+    tmp.write_text(json.dumps(data, indent=1, default=str))
+    os.replace(tmp, path)
+
+
 def kget(path: str, params: dict | None = None) -> dict:
     """Public market data (no key needed)."""
     import requests
@@ -1088,7 +1095,7 @@ def step(settings: dict, tell=print, now: float | None = None, events: list[dict
         state["results"] = state.get("results", [])[-500:]
         for v in state.get("variants", {}).values():
             v["results"] = v.get("results", [])[-500:]
-        path.write_text(json.dumps(state, indent=1, default=str))
+        save_json(path, state)
 
 
 def status_text(settings: dict) -> str:
@@ -1120,6 +1127,25 @@ def status_text(settings: dict) -> str:
     graded = {st: {h: v for h, v in c.items()} for st, c in (state.get("calib") or {}).items()}
     lines.append("GRADED " + json.dumps(graded))
     return "\n".join(lines)
+
+
+def run_loop(settings_path: str = "kalshi.yaml", minutes: float = 60, every: float = 10, sleep=time.sleep, clock=time.time):
+    """A check every `every` minutes for `minutes`: one long GitHub job instead of a 10-minute schedule (GitHub skips
+    scheduled runs when it's busy; from Nov 29 it ran this bot only 1-5 times a day). kalshi.yaml is re-read at every
+    check, so a change (like turning real money off) applies at the next one; a failed check doesn't end the loop."""
+    end = clock() + minutes * 60
+    n = 0
+    while True:
+        t0 = clock()
+        try:
+            run(settings_path)
+            n += 1
+        except Exception as e:
+            log.warning("Kalshi check failed (the next one runs on time): %s", e)
+        nxt = t0 + every * 60
+        if nxt >= end:
+            return n
+        sleep(max(0.0, nxt - clock()))
 
 
 def run(settings_path: str = "kalshi.yaml"):

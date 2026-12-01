@@ -209,6 +209,11 @@ def cmd_kalshi(args, cfg):
     if args.status:
         print(status_text(load_settings(args.settings)))
         return
+    if args.loop:
+        from .kalshi import run_loop
+
+        run_loop(args.settings, args.loop, args.every)
+        return
     run(args.settings)
 
 
@@ -450,6 +455,8 @@ def main(argv=None):
     ka = sub.add_parser("kalshi", help="Kalshi bot: weather markets + arbitrage (settings: kalshi.yaml)")
     ka.add_argument("--settings", default="kalshi.yaml")
     ka.add_argument("--status", action="store_true", help="print every strategy's saved record (reads only)")
+    ka.add_argument("--loop", type=float, default=0, help="keep checking for this many minutes (one long job)")
+    ka.add_argument("--every", type=float, default=10, help="with --loop: minutes between checks")
     br = sub.add_parser("brain", help="practice: the super bot's brain report from the research log (reads only)")
     br.add_argument("--live", default=None, help="write the running lab's approvals to this file instead")
     br.add_argument("--weekly", action="store_true", help="send the short weekly summary to the phone")

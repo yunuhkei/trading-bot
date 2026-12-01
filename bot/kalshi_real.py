@@ -294,7 +294,7 @@ def real_step(settings: dict, views: list, strats: dict, cache: dict, now: float
         state = json.loads(path.read_text()) if path.exists() else {}
         if state.get("key_error_told") != why:
             state["key_error_told"] = why
-            path.write_text(json.dumps(state, indent=1, default=str))
+            k.save_json(path, state)
             tell("⚠️ REAL Kalshi can't read your private key", "The KALSHI_PRIVATE_KEY secret isn't a key it can "
                  "read, so it isn't betting. Paste the whole private key again (from -----BEGIN to -----END, those "
                  f"lines included) as the secret's new value. ({why})")
@@ -501,7 +501,7 @@ def real_step(settings: dict, views: list, strats: dict, cache: dict, now: float
                 f"bought {bought}; {len(acct['results'])} settled, {acct['pnl']:+,.2f}.")
     finally:
         acct["results"] = acct["results"][-2000:]
-        path.write_text(json.dumps(state, indent=1, default=str))
+        k.save_json(path, state)
 
 
 def status_rows(path: Path = STATE) -> list[str]:
