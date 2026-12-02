@@ -49,9 +49,9 @@ real:
   dry_run: false          # LIVE: real bets with real money (true = only says what it would buy)
   strategy: K             # G's favorites (60-65c) only with a tight buy/sell gap (Nov 24: owner's call; 2026's edge)
   bankroll: kalshi        # exactly what's on the Kalshi account (re-read at each restart); or a dollar amount
-  per_trade: 5            # dollars a bet, fees included; filled against the real order book, never above its limit
-  floor: 50               # the cushion: never more at risk than (money - 50); at $50 it stops for good and pings you
-  max_day_loss: 25        # down $25 in a day: no new bets until tomorrow
+  per_trade: 12           # dollars a bet, fees included; filled against the real order book, never above its limit
+  floor: 0                # no cushion (Dec 2: owner's call, like K1000): all of it can be in bets; the daily stop and off switch still apply
+  max_day_loss: 30        # down $30 in a day: no new bets until tomorrow
   max_trades_per_day: 10
   min_fill: 3             # skip a bet if the book has under $3 at acceptable prices
   max_slip: 0.02          # pay at most 2c over the best ask

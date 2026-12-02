@@ -5373,7 +5373,8 @@ def test_real_kalshi_bankroll_follows_the_kalshi_account(tmp_path, monkeypatch):
     from bot import kalshi_real as kr
 
     settings = yaml.safe_load(open("kalshi.yaml"))
-    assert settings["real"]["bankroll"] == "kalshi" and settings["real"]["per_trade"] == 5
+    assert settings["real"]["bankroll"] == "kalshi"
+    settings["real"].update(per_trade=5, floor=50)        # (the Nov 26 sizing; Dec 2 moved to $12 bets, no cushion)
     ideas = [{"kind": "weather", "event": f"E{i}", "ticker": f"T{i}", "side": "yes", "price": 0.62, "title": f"C{i}",
               "fair": None} for i in range(14)]
     monkeypatch.setattr(k, "ideas_from_views", lambda views, rules, now=None: ideas)
