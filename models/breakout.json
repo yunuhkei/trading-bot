@@ -1,6 +1,6 @@
 {
  "strategy": "breakout",
- "trained_at": "2026-12-04 18:18 UTC",
+ "trained_at": "2026-12-05 18:21 UTC",
  "features": [
   "mom_5",
   "mom_20",
