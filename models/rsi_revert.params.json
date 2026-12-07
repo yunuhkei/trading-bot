@@ -1,6 +1,6 @@
 {
  "strategy": "rsi_revert",
- "tuned_at": "2026-12-06 18:09 UTC",
+ "tuned_at": "2026-12-07 23:12 UTC",
  "params": {
   "low": 15,
   "high": 45
@@ -12,8 +12,8 @@
   "tried": 9,
   "best": "buy when the dip score drops below 15, sell when it's back above 45",
   "exam_from": "2026-10-13",
-  "exam_current": 0.004096666071454513,
-  "exam_best": 0.004096666071454513,
+  "exam_current": 0.004139216634359894,
+  "exam_best": 0.004139216634359894,
   "sure": 0.0
  }
 }
