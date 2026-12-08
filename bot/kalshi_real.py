@@ -387,7 +387,7 @@ def real_step(settings: dict, views: list, strats: dict, cache: dict, now: float
                  "bets; open ones still settle. Tell Claude when you've looked.")
             return f"REAL Kalshi: stopped at its floor; about {k.money(have)}."
         short = have - (cash + at_risk(acct))            # it's set for more than Kalshi holds (a deposit on its way)
-        if short > 1.0 and cash - float(cfg["floor"]) < float(cfg["min_fill"]):
+        if not auto and short > 1.0 and cash - float(cfg["floor"]) < float(cfg["min_fill"]):   # (never with bankroll: kalshi)
             if not acct.get("short_told"):
                 acct["short_told"] = True
                 tell("⏳ REAL Kalshi is waiting for your deposit", f"It's set for about {k.money(have)}, but Kalshi holds "
@@ -420,7 +420,9 @@ def real_step(settings: dict, views: list, strats: dict, cache: dict, now: float
                 tell("⏸️ REAL Kalshi: daily stop", f"Down {k.money(-acct['day_pnl'])} today; no new bets until tomorrow.")
             return f"REAL Kalshi: daily stop; about {k.money(have)}."
         key = cfg["strategy"]
-        rules = strats[key]["rules"]
+        rules = dict(strats[key]["rules"])
+        if cfg.get("hours"):                             # real money's own buying hours (Central), on top of the strategy
+            rules["hours"] = list(cfg["hours"])
         # a dry run keeps its pretend bets for 36 hours (they've settled by then) so it plans like the real one would:
         # inside the same cushion, and never the same city-day twice; going live drops them
         dry = {t: d for t, d in (acct.get("dry") or {}).items() if cfg["dry_run"] and now - d["opened"] < 36 * 3600}

@@ -5192,7 +5192,7 @@ def test_real_kalshi_h_setup_from_yaml_buys_evenings_and_waits_for_the_deposit(t
     from bot import kalshi_real as kr
 
     settings = yaml.safe_load(open("kalshi.yaml"))
-    settings["real"].update(strategy="H", enabled=True, bankroll=120, per_trade=8, floor=60, max_trades_per_day=5)
+    settings["real"].update(strategy="H", enabled=True, bankroll=120, per_trade=8, floor=60, max_trades_per_day=5, hours=None)
     # (the Nov 23 H setup; Nov 26 moved to bankroll: kalshi, $5 bets, a $50 cushion)
     strats = k.strategies(settings)
     ev = lambda i: {"event_ticker": f"KXHIGHCHI-26NOV2{i}", "title": f"Highest temperature in City{i}?",
@@ -5423,3 +5423,46 @@ def test_kalshi_state_is_saved_all_at_once(tmp_path):
     p = tmp_path / "kalshi_state_x.json"
     k.save_json(p, {"cash": 5})
     assert json.loads(p.read_text()) == {"cash": 5} and not (tmp_path / "kalshi_state_x.json.tmp").exists()
+
+
+def test_real_kalshi_buying_hours_and_no_false_deposit_wait(tmp_path):
+    import json
+    from datetime import datetime
+    from zoneinfo import ZoneInfo
+
+    import yaml
+    from bot import kalshi as k
+    from bot import kalshi_real as kr
+
+    settings = yaml.safe_load(open("kalshi.yaml"))
+    assert settings["real"]["hours"] == [15, 24] and settings["real"]["bankroll"] == "kalshi"
+    ev = lambda i: {"event_ticker": f"KXHIGHCHI-26DEC0{i}", "title": "x", "markets": [
+        {"ticker": f"T{i}", "yes_ask_dollars": "0.62", "no_ask_dollars": "0.40", "yes_ask_size_fp": "500", "yes_sub_title": "a"},
+        {"ticker": f"L{i}", "yes_ask_dollars": "0.20", "no_ask_dollars": "0.82", "yes_ask_size_fp": "50", "yes_sub_title": "b"}]}
+    view = {"mu": 68.5, "sigma": 2.0, "floor": None, "tomorrow": True, "late": False, "why": "t"}
+    views = [(ev(i), view) for i in range(3)]
+    p = tmp_path / "s.json"
+    p.write_text(json.dumps({"acct": {"pnl": 0.0, "positions": {}, "results": [], "started": 0.0, "stopped": None,
+                                      "day": None, "day_pnl": 0.0, "trades_today": 0, "bankroll": 100.0,
+                                      "restart_seen": settings["real"]["restart"]}}))
+
+    class Acct:
+        def __init__(self, cents): self.cents, self.orders = cents, []
+        def call(self, method, path, body=None, params=None):
+            if path == "/portfolio/balance":
+                return {"balance": self.cents}
+            if path == "/portfolio/positions":
+                return {"market_positions": []}
+            if method == "POST":
+                self.orders.append(body)
+                return {"order_id": f"o{len(self.orders)}"}
+            return {"fills": []} if path == "/portfolio/fills" else {}
+    at = lambda h: datetime(2026, 12, 8, h, 30, tzinfo=ZoneInfo("America/Chicago")).timestamp()
+    told = []
+    run = lambda c, h: kr.real_step(settings, views, k.strategies(settings), {}, at(h), lambda a, b: told.append(a),
+                                    client=c, book_of=lambda t: {"yes": [(0.62, 500.0)]}, path=p)
+    c = Acct(9400)                                        # $94 on Kalshi, the record says $100: a payout still landing
+    run(c, 10)
+    assert not c.orders and not any("waiting for your deposit" in t for t in told)   # 10:30 am: not its hours
+    run(c, 16)
+    assert c.orders and not any("waiting for your deposit" in t for t in told)       # 4:30 pm: buys, no false pause
