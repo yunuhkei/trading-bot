@@ -53,6 +53,7 @@ real:
   floor: 0                # no cushion (Dec 2: owner's call, like K1000): all of it can be in bets; the daily stop and off switch still apply
   max_day_loss: 30        # down $30 in a day: no new bets until tomorrow
   max_trades_per_day: 10
+  hours: [15, 24]         # buy only 3 pm - midnight Central (Dec 8: K's later buys won 78% vs 70% before 3 pm)
   min_fill: 3             # skip a bet if the book has under $3 at acceptable prices
   max_slip: 0.02          # pay at most 2c over the best ask
   check_after: 10         # once 10 markets match its practice account's: stop if real paid
