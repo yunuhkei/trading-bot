@@ -4971,6 +4971,7 @@ def test_real_kalshi_twenty_dollar_setup_from_yaml_bets_small(tmp_path, monkeypa
     from bot import kalshi_real as kr
 
     settings = yaml.safe_load(open("kalshi.yaml"))
+    settings["real"]["enabled"] = True                  # (real money is off in kalshi.yaml since Dec 9)
     settings["real"].update(enabled=True, dry_run=False, **dict(strategy="G", bankroll=20, per_trade=3, floor=10, max_day_loss=6, min_fill=1.5))          # the Nov 20 $20 setup
     ideas = [{"kind": "weather", "event": f"E{i}", "ticker": f"T{i}", "side": "yes", "price": 0.63, "title": f"C{i}",
               "fair": None} for i in range(8)]
@@ -5002,6 +5003,7 @@ def test_real_kalshi_dry_run_plans_like_the_real_one(tmp_path, monkeypatch):
     from bot import kalshi_real as kr
 
     settings = yaml.safe_load(open("kalshi.yaml"))
+    settings["real"]["enabled"] = True                  # (real money is off in kalshi.yaml since Dec 9)
     settings["real"].update(enabled=True, dry_run=True, **dict(strategy="G", bankroll=20, per_trade=3, floor=10, max_day_loss=6, min_fill=1.5))
     ideas = [{"kind": "weather", "event": f"E{i}", "ticker": f"T{i}", "side": "yes", "price": 0.68, "title": f"C{i}",
               "fair": None} for i in range(8)]
@@ -5192,6 +5194,7 @@ def test_real_kalshi_h_setup_from_yaml_buys_evenings_and_waits_for_the_deposit(t
     from bot import kalshi_real as kr
 
     settings = yaml.safe_load(open("kalshi.yaml"))
+    settings["real"]["enabled"] = True                  # (real money is off in kalshi.yaml since Dec 9)
     settings["real"].update(strategy="H", enabled=True, bankroll=120, per_trade=8, floor=60, max_trades_per_day=5, hours=None)
     # (the Nov 23 H setup; Nov 26 moved to bankroll: kalshi, $5 bets, a $50 cushion)
     strats = k.strategies(settings)
@@ -5253,6 +5256,7 @@ def test_real_kalshi_off_switch_follows_the_strategys_recent_practice(tmp_path, 
     from bot import kalshi_real as kr
 
     settings = yaml.safe_load(open("kalshi.yaml"))
+    settings["real"]["enabled"] = True                  # (real money is off in kalshi.yaml since Dec 9)
     assert settings["real"]["strategy"] == "K"
     ideas = [{"kind": "weather", "event": f"E{i}", "ticker": f"T{i}", "side": "yes", "price": 0.62, "title": f"C{i}",
               "fair": None} for i in range(3)]
@@ -5373,6 +5377,7 @@ def test_real_kalshi_bankroll_follows_the_kalshi_account(tmp_path, monkeypatch):
     from bot import kalshi_real as kr
 
     settings = yaml.safe_load(open("kalshi.yaml"))
+    settings["real"]["enabled"] = True                  # (real money is off in kalshi.yaml since Dec 9)
     assert settings["real"]["bankroll"] == "kalshi"
     settings["real"].update(per_trade=5, floor=50)        # (the Nov 26 sizing; Dec 2 moved to $12 bets, no cushion)
     ideas = [{"kind": "weather", "event": f"E{i}", "ticker": f"T{i}", "side": "yes", "price": 0.62, "title": f"C{i}",
@@ -5435,6 +5440,7 @@ def test_real_kalshi_buying_hours_and_no_false_deposit_wait(tmp_path):
     from bot import kalshi_real as kr
 
     settings = yaml.safe_load(open("kalshi.yaml"))
+    settings["real"]["enabled"] = True                  # (real money is off in kalshi.yaml since Dec 9)
     assert settings["real"]["hours"] == [15, 24] and settings["real"]["bankroll"] == "kalshi"
     ev = lambda i: {"event_ticker": f"KXHIGHCHI-26DEC0{i}", "title": "x", "markets": [
         {"ticker": f"T{i}", "yes_ask_dollars": "0.62", "no_ask_dollars": "0.40", "yes_ask_size_fp": "500", "yes_sub_title": "a"},
