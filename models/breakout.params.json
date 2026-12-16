@@ -1,6 +1,6 @@
 {
  "strategy": "breakout",
- "tuned_at": "2026-12-16 04:33 UTC",
+ "tuned_at": "2026-12-16 19:57 UTC",
  "params": {
   "entry": 20,
   "exit": 10
