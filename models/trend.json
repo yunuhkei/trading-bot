@@ -1,6 +1,6 @@
 {
  "strategy": "trend",
- "trained_at": "2026-12-15 06:58 UTC",
+ "trained_at": "2026-12-16 04:33 UTC",
  "features": [
   "mom_5",
   "mom_20",

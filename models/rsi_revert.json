@@ -1,6 +1,6 @@
 {
  "strategy": "rsi_revert",
- "trained_at": "2026-12-15 06:58 UTC",
+ "trained_at": "2026-12-16 04:33 UTC",
  "features": [
   "mom_5",
   "mom_20",
@@ -75,13 +75,13 @@
   "every_signal": {
    "trades": 100,
    "win_rate": 0.59,
-   "avg": 0.0002873583830884763
+   "avg": 0.00038714281095673876
   },
   "approved": {
    "trades": 62,
    "win_rate": 0.5,
-   "avg": 1.015639941851749e-05,
-   "sure": 0.4745
+   "avg": 0.00017109902501248923,
+   "sure": 0.479
   },
   "learned": [
    "less likely to win with a higher size of the signal candle",
