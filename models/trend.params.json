@@ -1,6 +1,6 @@
 {
  "strategy": "trend",
- "tuned_at": "2026-12-16 19:57 UTC",
+ "tuned_at": "2026-12-17 16:02 UTC",
  "params": {
   "period": 200,
   "band": 0.04
@@ -11,9 +11,9 @@
   "was": "200-day average with a 4% band",
   "tried": 9,
   "best": "200-day average with a 4% band",
-  "exam_from": "2023-11-14",
-  "exam_current": 0.08721378885244684,
-  "exam_best": 0.08721378885244684,
+  "exam_from": "2023-11-15",
+  "exam_current": 0.08676501338418961,
+  "exam_best": 0.08676501338418961,
   "sure": 0.0
  }
 }
