@@ -1,6 +1,6 @@
 {
  "strategy": "rsi_revert",
- "tuned_at": "2026-12-19 15:13 UTC",
+ "tuned_at": "2026-12-20 15:28 UTC",
  "params": {
   "low": 15,
   "high": 45
