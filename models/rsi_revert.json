@@ -1,6 +1,6 @@
 {
  "strategy": "rsi_revert",
- "trained_at": "2026-12-23 16:54 UTC",
+ "trained_at": "2026-12-24 16:48 UTC",
  "features": [
   "mom_5",
   "mom_20",
