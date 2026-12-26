@@ -1,6 +1,6 @@
 {
  "strategy": "trend",
- "tuned_at": "2026-12-25 16:51 UTC",
+ "tuned_at": "2026-12-26 15:54 UTC",
  "params": {
   "period": 200,
   "band": 0.04
