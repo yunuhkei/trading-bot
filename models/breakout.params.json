@@ -1,6 +1,6 @@
 {
  "strategy": "breakout",
- "tuned_at": "2026-12-30 17:18 UTC",
+ "tuned_at": "2026-12-31 17:30 UTC",
  "params": {
   "entry": 20,
   "exit": 10
@@ -12,8 +12,8 @@
   "tried": 9,
   "best": "buy after a 20-day high, sell below the 10-day low",
   "exam_from": "2025-04-24",
-  "exam_current": -0.0977547907536551,
-  "exam_best": -0.0977547907536551,
+  "exam_current": -0.09986809545403494,
+  "exam_best": -0.09986809545403494,
   "sure": 0.0
  }
 }
